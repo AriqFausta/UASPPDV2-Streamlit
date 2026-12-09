@@ -22,15 +22,18 @@ st.set_page_config(page_title="EnergyWise | Smart Energy Monitoring", page_icon=
 
 st.markdown("""
 <style>
-    .stApp { background: #f5f7f8; }
-    [data-testid="stSidebar"] { background: #142b32; }
-    [data-testid="stSidebar"] * { color: #edf5f3 !important; }
-    .hero { background: linear-gradient(120deg,#142b32,#24524c); padding: 1.5rem 1.8rem; border-radius: 18px; color: white; margin-bottom: 1rem; }
-    .hero h1 { color: white; margin: 0; font-size: 2rem; }
-    .hero p { color: #c8d9d5; margin: .35rem 0 0 0; }
-    .small-note { color: #68777b; font-size: .85rem; }
-    div[data-testid="stMetric"] { background: white; border: 1px solid #e7ecee; padding: 14px 16px; border-radius: 13px; }
-    .result { background: #e9f5ef; border-left: 5px solid #23966b; padding: 1rem 1.2rem; border-radius: 10px; }
+    .stApp { background: #0b1220; color: #e6edf3; }
+    [data-testid="stHeader"] { background: rgba(11, 18, 32, 0.9); }
+    [data-testid="stSidebar"] { background: #111c2c; border-right: 1px solid #263449; }
+    [data-testid="stSidebar"] * { color: #e6edf3; }
+    .hero { background: linear-gradient(120deg, #14283a, #155e59); padding: 1.5rem 1.8rem; border: 1px solid #28645e; border-radius: 18px; color: #f8fafc; margin-bottom: 1rem; }
+    .hero h1 { color: #f8fafc; margin: 0; font-size: 2rem; }
+    .hero p { color: #d1e8e4; margin: .35rem 0 0 0; }
+    .small-note { color: #a9bacb; font-size: .85rem; }
+    div[data-testid="stMetric"] { background: #142133; border: 1px solid #2a3b52; padding: 14px 16px; border-radius: 13px; }
+    div[data-testid="stMetric"] label, div[data-testid="stMetric"] [data-testid="stMetricValue"] { color: #e6edf3; }
+    .result { background: #102b2a; border: 1px solid #24645d; border-left: 5px solid #2dd4bf; padding: 1rem 1.2rem; border-radius: 10px; }
+    input, textarea, [data-baseweb="select"] > div, [data-baseweb="input"] > div { background-color: #142133; color: #e6edf3; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -191,7 +194,7 @@ elif page == "Energy Prediction":
         prediction = float(model.predict(input_df)[0])
         save_prediction(datetime.combine(scenario_date, scenario_time).isoformat(timespec="minutes"), prediction, values)
         st.markdown("### Prediction result")
-        st.markdown(f'<div class="result"><div style="font-size:.9rem;color:#35624f">Estimated Appliances consumption</div><div style="font-size:2.3rem;font-weight:750;color:#176b4b">{prediction:,.2f} Wh</div><div style="color:#527466">per observation interval in the source dataset</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="result"><div style="font-size:.9rem;color:#b9d8d2">Estimated Appliances consumption</div><div style="font-size:2.3rem;font-weight:750;color:#5eead4">{prediction:,.2f} Wh</div><div style="color:#b9d8d2">per observation interval in the source dataset</div></div>', unsafe_allow_html=True)
         st.success("Prediksi berhasil disimpan ke Prediction History.")
         st.caption("Hasil adalah estimasi model berdasarkan input pengguna. Nilai tidak otomatis mewakili konsumsi seluruh rumah atau tagihan bulanan.")
 
