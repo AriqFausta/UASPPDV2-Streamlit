@@ -1,6 +1,8 @@
 from pathlib import Path
 import json
 import sqlite3
+import subprocess
+import sys
 from datetime import datetime, date, time
 
 import joblib
@@ -66,6 +68,24 @@ def load_assets():
     return model, features, metadata, metrics
 
 
+@st.cache_resource(show_spinner=False)
+def train_model_on_startup():
+    result = subprocess.run(
+        [sys.executable, str(BASE_DIR / "train_model.py")],
+        cwd=BASE_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        output = result.stderr.strip() or result.stdout.strip()
+        raise RuntimeError(output or f"train_model.py exited with code {result.returncode}")
+
+    required_assets = [MODEL_PATH, FEATURE_PATH, META_PATH, METRICS_PATH]
+    missing_assets = [str(path.relative_to(BASE_DIR)) for path in required_assets if not path.exists()]
+    if missing_assets:
+        raise RuntimeError(f"Training completed but did not create required files: {', '.join(missing_assets)}")
+
+
 def page_header(title, subtitle):
     st.markdown(f'<div class="hero"><h1>{title}</h1><p>{subtitle}</p></div>', unsafe_allow_html=True)
 
@@ -75,12 +95,13 @@ def safe_float(value):
 
 init_db()
 
-if not all(p.exists() for p in [MODEL_PATH, FEATURE_PATH, META_PATH, METRICS_PATH]):
+try:
+    with st.spinner("Training model for this application session..."):
+        train_model_on_startup()
+except RuntimeError as error:
     st.title("⚡ EnergyWise")
-    st.error("Model belum tersedia. Jalankan proses training terlebih dahulu.")
-    st.markdown("Buka terminal pada folder project, lalu jalankan:")
-    st.code("pip install -r requirements.txt\npython train_model.py\nstreamlit run app.py", language="bash")
-    st.info("Script training mengambil dataset dari URL yang digunakan di notebook, kemudian membuat file model dan metadata yang diperlukan aplikasi.")
+    st.error("Training model otomatis gagal. Periksa koneksi internet dan log error berikut, lalu coba buka ulang aplikasi.")
+    st.code(str(error))
     st.stop()
 
 model, feature_names, metadata, metrics = load_assets()

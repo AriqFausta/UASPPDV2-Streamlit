@@ -4,7 +4,7 @@ Streamlit application for predicting `Appliances` energy consumption (Wh per obs
 
 ## Requirements
 - Python 3.10–3.12 recommended
-- Internet access for the first model-training run (the notebook downloads the dataset from GitHub)
+- Internet access when the application starts (the training script downloads the dataset from GitHub)
 
 ## Setup (Windows PowerShell)
 ```powershell
@@ -13,20 +13,20 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python train_model.py
 streamlit run app.py
 ```
 
-If PowerShell blocks activation, run the commands without activating the environment using `.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.venv\Scripts\python.exe train_model.py` and `.venv\Scripts\python.exe -m streamlit run app.py`.
+If PowerShell blocks activation, run the commands without activating the environment using `.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.venv\Scripts\python.exe -m streamlit run app.py`.
 
 ## Setup (macOS/Linux)
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python train_model.py
 streamlit run app.py
 ```
+
+The application automatically runs `train_model.py` once when its Streamlit server starts. Training is cached across page reruns and runs again after the server is restarted. An internet connection is required to download the dataset.
 
 ## What training does
 `train_model.py` downloads the same `energydata_complete.csv` source referenced in the notebook, performs a random 70:30 train/test split with `random_state=42`, adds `hour` and `day_of_week`, removes `rv1` and `rv2`, and fits `RandomForestRegressor(n_estimators=200, max_depth=None, min_samples_leaf=1, random_state=42, n_jobs=-1)`.
